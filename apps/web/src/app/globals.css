@@ -1,0 +1,214 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #002970;
+  --color-navy-deep: #001b4d;
+  --color-navy-lift: #0b3a8a;
+  --color-cyan: #00baf2;
+  --color-cyan-ink: #00719b;
+  --color-cyan-wash: #e8f7fd;
+  --color-ink: #101828;
+  --color-body: #344054;
+  --color-muted: #667085;
+  --color-faint: #98a2b3;
+  --color-line: #e4e7ec;
+  --color-hush: #f0f3f8;
+  --color-canvas: #f7f9fc;
+  --color-success: #067647;
+  --color-success-mark: #079455;
+  --color-success-wash: #ecfdf3;
+  --color-warning: #b54708;
+  --color-warning-mark: #dc6803;
+  --color-warning-wash: #fffaeb;
+  --color-critical: #b42318;
+  --color-critical-mark: #d92d20;
+  --color-critical-wash: #fef3f2;
+
+  --font-sans: "Manrope Variable", "Anek Devanagari Variable", system-ui, sans-serif;
+
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+
+  --radius-panel: 14px;
+  --radius-control: 10px;
+
+  --shadow-panel: 0 1px 2px rgb(16 24 40 / 0.04);
+  --shadow-float: 0 12px 32px -8px rgb(0 27 77 / 0.22), 0 2px 6px rgb(0 27 77 / 0.08);
+
+  --ease-out-soft: cubic-bezier(0.22, 0.8, 0.28, 1);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-line);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scrollbar-gutter: stable;
+  }
+
+  /* The space kept for a scrollbar should not show as a light strip beside a navy screen. */
+  html:has([data-immersive]) {
+    background: var(--color-navy);
+  }
+
+  /* Phone frames on the presenter stage should not show a desktop scrollbar. */
+  html[data-framed] {
+    scrollbar-gutter: auto;
+    scrollbar-width: none;
+  }
+
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    font-feature-settings: "cv11" 0;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Devanagari needs taller lines, and its headline strokes break under negative tracking. */
+  html[lang="hi"] body {
+    font-family: "Anek Devanagari Variable", "Manrope Variable", system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  html[lang="hi"] :is(h1, h2, h3, p, span, button, a) {
+    letter-spacing: 0;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button,
+  [role="button"],
+  select {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-cyan-ink);
+    outline-offset: 2px;
+  }
+
+  .on-navy :focus-visible {
+    outline-color: var(--color-cyan);
+  }
+
+  ::selection {
+    background: rgb(0 186 242 / 0.25);
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility panel {
+  background: #fff;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-panel);
+}
+
+@utility hairlines {
+  & > * + * {
+    border-top: 1px solid var(--color-line);
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes skeleton {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes ring {
+  from {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+.sheet-overlay[data-state="open"] {
+  animation: overlay-in 0.2s ease-out;
+}
+
+.sheet-overlay[data-state="closed"] {
+  animation: overlay-in 0.16s ease-in reverse forwards;
+}
+
+.sheet-content[data-state="open"] {
+  animation: sheet-in 0.32s var(--ease-out-soft);
+}
+
+.sheet-content[data-state="closed"] {
+  animation: sheet-out 0.2s ease-in forwards;
+}
+
+@media (min-width: 640px) {
+  .sheet-content[data-state="open"] {
+    animation: dialog-in 0.22s var(--ease-out-soft);
+  }
+
+  .sheet-content[data-state="closed"] {
+    animation: overlay-in 0.14s ease-in reverse forwards;
+  }
+}

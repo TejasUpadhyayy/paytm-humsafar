@@ -1,0 +1,21 @@
+{
+  "name": "paytm-humsafar",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Paytm Humsafar: an AI second-in-command for Indian business owners (hackathon prototype)",
+  "workspaces": ["apps/web"],
+  "scripts": {
+    "setup": "npm install && cd apps/api && uv sync",
+    "dev": "node scripts/dev.mjs",
+    "dev:api": "cd apps/api && uv run uvicorn humsafar.main:app --reload --port 8100",
+    "dev:web": "npm run dev -w apps/web",
+    "demo": "node scripts/dev.mjs --prod",
+    "build": "npm run build -w apps/web",
+    "lint": "npm run lint -w apps/web && cd apps/api && uv run ruff check .",
+    "typecheck": "npm run typecheck -w apps/web && cd apps/api && uv run mypy humsafar",
+    "test:api": "cd apps/api && uv run pytest -q",
+    "test:e2e": "npm run test:e2e -w apps/web",
+    "eval": "cd apps/api && uv run python -m humsafar.evaluation",
+    "seed:sql": "cd apps/api && uv run python -m humsafar.seed.export_sql"
+  }
+}
