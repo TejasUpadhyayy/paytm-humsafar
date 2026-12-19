@@ -7,6 +7,12 @@
 3. At the bottom of the middle column, check that the AI line names the Gemini model.
 4. Do one full run, then press **Start the demo over** again.
 
+**Online instead:** open https://paytm-humsafar.vercel.app/stage. Its presenter key is set on the
+server and is not the one above; the team has it. Open
+https://humsafar-api-abgs.onrender.com/api/health two or three minutes before, because the free server
+sleeps when idle and takes about a minute to wake. Keep the laptop version ready in case the network
+fails.
+
 The left phone is Rajesh, the owner. The right phone is Ramesh, his manager. Both are the real app,
 signed in separately. The middle column only triggers events. It cannot bypass any rule.
 

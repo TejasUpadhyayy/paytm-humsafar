@@ -17,7 +17,8 @@ export default defineConfig({
     timezoneId: "Asia/Kolkata",
     trace: "retain-on-failure",
   },
-  webServer: [
+  // With BASE_URL set (a deployed site), nothing local is started.
+  webServer: process.env.BASE_URL ? undefined : [
     {
       command: "uv run uvicorn humsafar.main:app --port 8100",
       cwd: "../api",

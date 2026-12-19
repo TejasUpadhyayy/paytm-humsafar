@@ -16,6 +16,11 @@ A prototype for the Paytm Build for India AI Hackathon, Mumbai Edition. **The sh
 every transaction are synthetic. No real money moves, and this is not connected to or endorsed by
 Paytm.** The app never asks for a real UPI PIN.
 
+**Try it online: [paytm-humsafar.vercel.app](https://paytm-humsafar.vercel.app).** Tap **Rajesh** for the
+owner or **Ramesh** for the employee, and open them in two windows to watch approvals arrive. The
+server sleeps when idle, so the first visit can take about a minute. Every visitor shares the same
+demo shop.
+
 ## Run it
 
 You need Node 20.9 or later and [uv](https://docs.astral.sh/uv/) (it installs Python 3.12 for you).
@@ -60,6 +65,13 @@ npm run eval         # accuracy of the intelligence
 ```
 
 Stop `npm run demo` before the browser tests. They start their own servers, with the built-in rules.
+
+To run the whole journey against a deployed site instead (this resets its demo shop):
+
+```bash
+cd apps/web
+BASE_URL=https://your-site HUMSAFAR_PRESENTER_KEY=your-key npx playwright test e2e/journey.spec.ts
+```
 
 ## Read more
 
