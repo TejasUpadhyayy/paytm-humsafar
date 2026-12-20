@@ -1,6 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/manrope";
 import "@fontsource-variable/anek-devanagari";
+import "@fontsource-variable/anek-gujarati";
+import "@fontsource-variable/anek-bangla";
+import "@fontsource-variable/anek-tamil";
+import "@fontsource-variable/anek-telugu";
+import "@fontsource-variable/anek-kannada";
 import "./globals.css";
 import { Providers } from "@/components/shared/providers";
 

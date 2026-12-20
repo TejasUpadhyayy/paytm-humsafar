@@ -10,7 +10,8 @@ const SIZES = [
   DESKTOP,
 ];
 
-for (const language of ["en", "hi", "hinglish"]) {
+// Marathi for Mumbai, Tamil because its words run longest.
+for (const language of ["en", "hi", "hinglish", "mr", "ta"]) {
   test(`every screen fits every size, before and during a handover (${language})`, async ({ browser }) => {
     test.setTimeout(240_000);
     const stage = await open(browser, "presenter");

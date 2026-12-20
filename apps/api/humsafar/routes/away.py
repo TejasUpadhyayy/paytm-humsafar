@@ -13,9 +13,9 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from humsafar.ai.instruction import Answers, Understanding, understand
-from humsafar.ai.narrate import Language
 from humsafar.domain.permissions import GRANTABLE, NEVER_GRANTABLE
 from humsafar.errors import DomainError, Forbidden, Invalid
+from humsafar.languages import Language
 from humsafar.runtime import Context, Owner
 from humsafar.services import delegations, plans, views
 from humsafar.services.common import Row

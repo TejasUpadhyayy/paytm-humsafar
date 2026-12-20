@@ -49,9 +49,10 @@ export function Upcoming({ items, title }: { items: (Commitment & { attention?: 
                   <span className="block truncate text-[0.9375rem] font-semibold">{item.title}</span>
                   <span className="mt-0.5 block text-[0.8125rem] text-muted">{source(item)}</span>
                 </span>
-                <span className="shrink-0 text-right">
+                <span className="max-w-[60%] shrink-0 text-right">
                   <span className="tabular block text-[0.9375rem] font-semibold">{inr(item.amount)}</span>
-                  <span className="mt-0.5 flex items-center justify-end gap-2 text-[0.8125rem] text-muted">
+                  {/* Wraps under the amount when a long language makes the tag wide. */}
+                  <span className="mt-0.5 flex flex-wrap items-center justify-end gap-x-2 gap-y-1 text-[0.8125rem] text-muted">
                     {item.attention && <Tag tone={item.overdue ? "critical" : "warning"}>{t(item.overdue ? "day.overdue" : "home.needsYou")}</Tag>}
                     {dayLabel(item.due_on)}
                   </span>

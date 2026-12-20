@@ -109,7 +109,7 @@ function Header({ home, actions, wide }: { home: ActiveHome; actions: TodayActio
   const shortcuts = (
     <div className="flex max-w-[420px] gap-2">
       {quick.map(({ icon: Icon, label, go }, i) => (
-        <Button key={label} look={i === 0 ? "accent" : "glass"} className="flex-1 px-2" onClick={go}>
+        <Button key={label} look={i === 0 ? "accent" : "glass"} className="flex-1 gap-1.5 px-1.5 sm:gap-2 sm:px-2" onClick={go}>
           <Icon className="size-[18px]" aria-hidden />
           {label}
         </Button>

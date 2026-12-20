@@ -64,7 +64,7 @@ Check on the deployed site that an approval appears by itself: some proxies hold
 
    ```bash
    cd apps/api
-   uv run python -c "import pathlib, psycopg; from humsafar.config import get_settings; c = psycopg.connect(get_settings().database_url, autocommit=True); [c.execute(pathlib.Path('../../supabase', f).read_text(encoding='utf-8')) for f in ('migrations/0001_schema.sql', 'migrations/0002_security.sql', 'seed/demo_seed.sql')]; print('done')"
+   uv run python -c "import pathlib, psycopg; from humsafar.config import get_settings; c = psycopg.connect(get_settings().database_url, autocommit=True); [c.execute(pathlib.Path('../../supabase', f).read_text(encoding='utf-8')) for f in ('migrations/0001_schema.sql', 'migrations/0002_security.sql', 'migrations/0003_more_languages.sql', 'seed/demo_seed.sql')]; print('done')"
    ```
 5. `npm run dev`.
 

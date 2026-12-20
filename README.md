@@ -47,6 +47,7 @@ Demo accounts (password `chhutti-demo`): `rajesh@sharmastores.example` is the ow
 ## What works
 
 - **Away Mode**, by voice or text, in English, Hindi and Hinglish. It asks one question when unsure.
+- **Nine languages on every screen**: English, Hindi, Hinglish, Marathi, Gujarati, Bengali, Tamil, Telugu and Kannada, including the AI text and the PDF report.
 - **Handover plan** with limits, suppliers, bills, customer dues, cash forecast and a readiness score.
   Every recommendation shows its reason, and the owner can edit it.
 - **Staff view** that shows only what was shared, with payments, expenses, collections and receipts.

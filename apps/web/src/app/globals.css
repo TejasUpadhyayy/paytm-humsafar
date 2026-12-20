@@ -24,7 +24,8 @@
   --color-critical-mark: #d92d20;
   --color-critical-wash: #fef3f2;
 
-  --font-sans: "Manrope Variable", "Anek Devanagari Variable", system-ui, sans-serif;
+  --font-sans: "Manrope Variable", "Anek Devanagari Variable", "Anek Gujarati Variable", "Anek Bangla Variable",
+    "Anek Tamil Variable", "Anek Telugu Variable", "Anek Kannada Variable", system-ui, sans-serif;
 
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: 1rem;
@@ -70,14 +71,33 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* Devanagari needs taller lines, and its headline strokes break under negative tracking. */
-  html[lang="hi"] body {
-    font-family: "Anek Devanagari Variable", "Manrope Variable", system-ui, sans-serif;
+  /* Indian scripts need taller lines, and their strokes break under negative tracking. */
+  html:is([lang="hi"], [lang="mr"], [lang="gu"], [lang="bn"], [lang="ta"], [lang="te"], [lang="kn"]) body {
     font-size: 1rem;
     line-height: 1.6;
   }
 
-  html[lang="hi"] :is(h1, h2, h3, p, span, button, a) {
+  html:is([lang="hi"], [lang="mr"]) body {
+    font-family: "Anek Devanagari Variable", "Manrope Variable", system-ui, sans-serif;
+  }
+  html[lang="gu"] body {
+    font-family: "Anek Gujarati Variable", "Manrope Variable", system-ui, sans-serif;
+  }
+  html[lang="bn"] body {
+    font-family: "Anek Bangla Variable", "Manrope Variable", system-ui, sans-serif;
+  }
+  html[lang="ta"] body {
+    font-family: "Anek Tamil Variable", "Manrope Variable", system-ui, sans-serif;
+  }
+  html[lang="te"] body {
+    font-family: "Anek Telugu Variable", "Manrope Variable", system-ui, sans-serif;
+  }
+  html[lang="kn"] body {
+    font-family: "Anek Kannada Variable", "Manrope Variable", system-ui, sans-serif;
+  }
+
+  html:is([lang="hi"], [lang="mr"], [lang="gu"], [lang="bn"], [lang="ta"], [lang="te"], [lang="kn"])
+    :is(h1, h2, h3, p, span, button, a) {
     letter-spacing: 0;
   }
 

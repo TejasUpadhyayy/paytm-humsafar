@@ -52,11 +52,17 @@ test("ending access asks first, then closes everything", async () => {
 });
 
 test("ten payments at once can never pass the daily limit", async () => {
-  const results = await Promise.all(Array.from({ length: 10 }, (_, i) => pay(4000_00 + i * 100, `burst-payment-${i}`)));
-  const paid = results.filter((r) => r.status() === 201).length;
-  expect(paid).toBeLessThanOrEqual(7);
+  const amounts = Array.from({ length: 10 }, (_, i) => 4000_00 + i * 100);
+  const results = await Promise.all(amounts.map((amount, i) => pay(amount, `burst-payment-${i}`)));
   const home = (await (await ramesh.get("/employee/home")).json()) as { delegation: { allowance: Record<string, number> } };
   const { spent_today_paise, daily_paise } = home.delegation.allowance;
+  // The daily limit comes from the plan, which depends on the day the test runs, so the number
+  // of payments that fit changes. What must never change: the burst is bigger than the limit,
+  // and what went through stays inside it.
+  const paid = amounts.filter((_, i) => results[i]!.status() === 201).reduce((sum, amount) => sum + amount, 0);
+  expect(amounts.reduce((sum, amount) => sum + amount, 0)).toBeGreaterThan(daily_paise!);
+  expect(paid).toBeGreaterThan(0);
+  expect(paid).toBeLessThanOrEqual(daily_paise!);
   expect(spent_today_paise).toBeLessThanOrEqual(daily_paise!);
 });
 

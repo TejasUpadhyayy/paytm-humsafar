@@ -17,7 +17,7 @@ flowchart LR
 |---|---|
 | `apps/web/src/app` | Pages |
 | `apps/web/src/components` | `away`, `owner`, `employee`, `stage` and shared UI |
-| `apps/web/src/lib/i18n` | English, Hindi and Hinglish text |
+| `apps/web/src/lib/i18n` | English, Hindi and Hinglish text; `regional/` holds Marathi, Gujarati, Bengali, Tamil, Telugu and Kannada |
 | `apps/api/humsafar/routes` | HTTP: who is asking, is the input valid |
 | `apps/api/humsafar/services` | Business actions, each in one transaction |
 | `apps/api/humsafar/domain` | Limits and permissions as pure functions |

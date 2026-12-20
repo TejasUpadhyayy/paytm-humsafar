@@ -79,7 +79,7 @@ function Rail({ me, away, running, pending }: { me: Me; away: boolean; running: 
         })}
       </nav>
       <div className="mt-auto space-y-4 px-1">
-        <LanguageSwitch signedIn tone={away ? "navy" : "light"} className="flex w-full [&_label]:px-1.5 [&_label]:text-xs" />
+        <LanguageSwitch signedIn tone={away ? "navy" : "light"} className="flex w-full" />
         <div className="flex items-center gap-2 px-2">
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold">{me.user.name}</p>

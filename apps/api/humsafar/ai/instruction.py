@@ -1,4 +1,8 @@
-"""Understand "Main saat din ke liye Goa jaa raha hoon, Ramesh dukaan sambhalega"."""
+"""Understand "Main saat din ke liye Goa jaa raha hoon, Ramesh dukaan sambhalega".
+
+The built-in rules read English, Hindi and Hinglish. The model also reads the six regional
+languages; without it, a regional sentence falls through to the clarifying questions.
+"""
 
 from __future__ import annotations
 
@@ -62,7 +66,8 @@ class Understanding(BaseModel):
     engine: dict[str, str]
 
 
-SYSTEM = """You read short instructions from Indian shop owners in English, Hindi or Hinglish.
+SYSTEM = """You read short instructions from Indian shop owners in English, Hindi, Hinglish,
+Marathi, Gujarati, Bengali, Tamil, Telugu or Kannada.
 Extract only what the speaker said. Never guess a missing value: return null instead. Resolve
 relative dates from the given current date in Asia/Kolkata. "agle Monday" means the first Monday
 after today. "kal" means tomorrow for travel plans. A range "Monday se Friday tak" counts both

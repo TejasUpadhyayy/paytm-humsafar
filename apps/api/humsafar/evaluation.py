@@ -17,13 +17,14 @@ from typing import Any
 
 from humsafar.ai.grounding import ungrounded
 from humsafar.ai.instruction import understand
-from humsafar.ai.narrate import TEMPLATES, Language
+from humsafar.ai.narrate import TEMPLATES
 from humsafar.ai.provider import Provider, build_provider
 from humsafar.clock import at
 from humsafar.config import get_settings
 from humsafar.domain.permissions import GRANTABLE, NEVER_GRANTABLE, clean_permissions
 from humsafar.intelligence import planner
 from humsafar.intelligence.context import Analysis, analyse
+from humsafar.languages import LANGUAGES, Language
 from humsafar.seed import business as biz
 from humsafar.seed.history import build_history
 from humsafar.seed.loader import load
@@ -185,7 +186,7 @@ def permissions() -> Result:
 def hallucination() -> Result:
     """Templates must be fully grounded, and planted false numbers must always be caught."""
     checks: list[tuple[str, bool]] = []
-    languages: tuple[Language, ...] = ("en", "hi", "hinglish")
+    languages: tuple[Language, ...] = LANGUAGES
     for anchor in ANCHORS:
         facts = views.briefing_facts(_analysis(anchor))
         for language in languages:

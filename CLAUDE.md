@@ -24,6 +24,6 @@ Live model evaluation: `cd apps/api && uv run python -m humsafar.evaluation --li
 - Use the business clock (`ctx.now`), not `datetime.now()`. The demo moves time.
 - Keys stay in the API's environment. The browser only calls `/api` on its own origin.
 - Never ask for a real UPI PIN, and never claim a Paytm integration.
-- New text needs `en`, `hi` and `hinglish`. A test fails if one is missing.
+- New text needs `en`, `hi` and `hinglish`, plus an entry in each `lib/i18n/regional/*.json`. A test fails if one is missing.
 - No emoji, no sparkle icons, no buttons that do nothing.
 - Do not run migrations, seeds or `HUMSAFAR_MODE=supabase` without the project owner's say-so.

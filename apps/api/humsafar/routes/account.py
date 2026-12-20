@@ -5,7 +5,7 @@ from __future__ import annotations
 import hmac
 import json
 from collections.abc import AsyncIterator
-from typing import Annotated, Literal
+from typing import Annotated
 
 from fastapi import APIRouter, File, Response, UploadFile
 from fastapi.responses import StreamingResponse
@@ -14,13 +14,13 @@ from pydantic import BaseModel, Field
 from humsafar import auth
 from humsafar.ai.provider import AIUnavailable
 from humsafar.errors import DomainError, Invalid, NotFound
+from humsafar.languages import Language
 from humsafar.runtime import AnyUser, App, Container, Owner
 from humsafar.seed.loader import ACCOUNTS
 from humsafar.services.common import Row
 from humsafar.store.base import Tx
 
 router = APIRouter()
-Language = Literal["en", "hi", "hinglish"]
 
 
 class Login(BaseModel):

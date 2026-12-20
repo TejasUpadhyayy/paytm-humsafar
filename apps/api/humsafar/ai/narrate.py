@@ -1,4 +1,5 @@
-"""Plain-language explanations in English, Hindi and Hinglish, grounded in computed facts.
+"""Plain-language explanations in English, Hindi, Hinglish and six regional languages, grounded
+in computed facts.
 
 The LLM writes the words. It never computes a number: facts arrive already calculated, and text
 containing any other number is rejected. Without an LLM, labelled templates state the same facts.
@@ -8,16 +9,16 @@ from __future__ import annotations
 
 import json
 from datetime import date
-from typing import Any, Literal
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from humsafar.ai.grounding import ungrounded
 from humsafar.ai.instruction import strict_schema
 from humsafar.ai.provider import AIUnavailable, Engine, Provider, fallback_engine
+from humsafar.languages import NAMES, Language, is_regional, locale
 from humsafar.money import inr
 
-Language = Literal["en", "hi", "hinglish"]
 Facts = dict[str, Any]
 
 
@@ -29,10 +30,15 @@ class Narrative(BaseModel):
     points: list[str]
 
 
-STYLE = {
+STYLE: dict[str, str] = {
     "en": "Write in plain, warm English an Indian shopkeeper uses.",
     "hi": "Write in everyday spoken Hindi in Devanagari. Avoid formal or Sanskritised words.",
     "hinglish": "Write in natural Hinglish in Roman script, the way Mumbai shopkeepers talk.",
+    **{
+        code: f"Write in everyday spoken {name} in {script} script, the way shopkeepers talk. "
+        "Avoid formal or literary words. Keep amounts and numbers in 0-9 digits, exactly as given."
+        for code, (name, script) in NAMES.items()
+    },
 }
 TASKS = {
     "briefing": "Today's short briefing for the shop owner: how today is going, what needs "
@@ -144,10 +150,23 @@ _MONTHS_HI = (
 )
 
 
+def _names(language: Language) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    if is_regional(language):
+        words = locale(language)
+        return tuple(words["days"]), tuple(words["months"])
+    return _DAYS[language], _MONTHS_HI if language == "hi" else _MONTHS_EN
+
+
 def day_text(iso: str, language: Language) -> str:
     day = date.fromisoformat(iso[:10])
-    months = _MONTHS_HI if language == "hi" else _MONTHS_EN
-    return f"{_DAYS[language][day.weekday()]}, {day.day} {months[day.month - 1]}"
+    days, months = _names(language)
+    return f"{days[day.weekday()]}, {day.day} {months[day.month - 1]}"
+
+
+def short_day(iso: str, language: Language) -> str:
+    """ "21 Dec", for table rows."""
+    day = date.fromisoformat(iso[:10])
+    return f"{day.day} {_names(language)[1][day.month - 1]}"
 
 
 def _count(number: int, one: str, many: str) -> str:
@@ -155,6 +174,8 @@ def _count(number: int, one: str, many: str) -> str:
 
 
 def _briefing(f: Facts, lang: Language) -> Narrative:
+    if is_regional(lang):
+        return _regional("briefing", f, lang)
     today, usual = inr(f["collected_today_paise"]), inr(f["usual_by_now_paise"])
     count, total = f["week_count"], inr(f["week_total_paise"])
     ahead = f["collected_today_paise"] >= f["usual_by_now_paise"]
@@ -212,6 +233,8 @@ def _briefing(f: Facts, lang: Language) -> Narrative:
 
 
 def _handover(f: Facts, lang: Language) -> Narrative:
+    if is_regional(lang):
+        return _regional("handover", f, lang)
     name, days = f["delegate"], f["days"]
     first = name.split()[0]
     daily, single = inr(f["daily_limit_paise"]), inr(f["per_payment_limit_paise"])
@@ -275,6 +298,8 @@ def _handover(f: Facts, lang: Language) -> Narrative:
 
 
 def _summary(f: Facts, lang: Language) -> Narrative:
+    if is_regional(lang):
+        return _regional("summary", f, lang)
     name = f["delegate"].split()[0]
     revenue, expected = inr(f["revenue_paise"]), inr(f["expected_revenue_paise"])
     spent, net = inr(f["expenses_paise"]), inr(abs(f["net_paise"]))
@@ -335,6 +360,76 @@ def _summary(f: Facts, lang: Language) -> Narrative:
                 _count(blocked, "unauthorised attempt was", "unauthorised attempts were")
                 + " blocked."
             )
+    return Narrative(headline=head, body=body, points=points[:4])
+
+
+def _regional(kind: str, f: Facts, lang: Language) -> Narrative:
+    """The same facts as the templates above, in sentences from locales/<lang>.json."""
+    words = locale(lang)["narration"]
+
+    def say(key: str, **values: object) -> str:
+        return str(words[f"{kind}.{key}"]).format(**values)
+
+    def low() -> str:
+        return say("low", low_day=day_text(f["lowest_day"], lang), low=inr(f["lowest_paise"]))
+
+    points: list[str] = []
+    if kind == "briefing":
+        head = say("head_tight" if f["lowest_paise"] < f["reserve_paise"] else "head_ok")
+        body = say(
+            "body",
+            today=inr(f["collected_today_paise"]),
+            usual=inr(f["usual_by_now_paise"]),
+            count=f["week_count"],
+            total=inr(f["week_total_paise"]),
+        )
+        points.append(low())
+        if f.get("next_title"):
+            points.append(
+                say(
+                    "next",
+                    title=f["next_title"],
+                    amount=inr(f["next_amount_paise"]),
+                    day=day_text(f["next_day"], lang),
+                )
+            )
+        if f.get("late_name"):
+            points.append(say("late", name=f["late_name"], amount=inr(f["late_amount_paise"])))
+    elif kind == "handover":
+        first = f["delegate"].split()[0]
+        head = say("head", first=first, days=f["days"])
+        body = say(
+            "body",
+            first=first,
+            daily=inr(f["daily_limit_paise"]),
+            single=inr(f["per_payment_limit_paise"]),
+        )
+        points.append(say("alone", alone=f["delegate_count"], first=first))
+        if f["ask_count"] and f.get("largest_ask_title"):
+            points.append(
+                say(
+                    "ask",
+                    ask=f["ask_count"],
+                    big=f["largest_ask_title"],
+                    amount=inr(f["largest_ask_paise"]),
+                )
+            )
+        if f["schedule_count"]:
+            points.append(say("booked", booked=f["schedule_count"]))
+        points.append(low())
+    else:
+        head = say("head")
+        body = say(
+            "body_up" if f["net_paise"] >= 0 else "body_down",
+            revenue=inr(f["revenue_paise"]),
+            expected=inr(f["expected_revenue_paise"]),
+            spent=inr(f["expenses_paise"]),
+            net=inr(abs(f["net_paise"])),
+        )
+        points.append(say("paid", name=f["delegate"].split()[0], paid=f["paid_count"]))
+        for key in ("waiting", "pending", "blocked"):
+            if f[f"{key}_count"]:
+                points.append(say(key, **{key: f[f"{key}_count"]}))
     return Narrative(headline=head, body=body, points=points[:4])
 
 

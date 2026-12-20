@@ -1,5 +1,5 @@
 -- Paytm Humsafar: core schema. Money is always bigint paise. Timestamps are timestamptz.
--- Run in order: 0001_schema.sql, 0002_security.sql, then seed/demo_seed.sql.
+-- Run in order: 0001_schema.sql, 0002_security.sql, 0003_more_languages.sql, then seed/demo_seed.sql.
 
 begin;
 

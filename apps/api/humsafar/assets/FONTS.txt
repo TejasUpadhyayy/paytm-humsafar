@@ -1,0 +1,5 @@
+Mukta (Latin and Devanagari): Copyright (c) 2014, Girish Dalvi, Ek Type. See OFL.txt.
+
+Noto Sans Gujarati, Bengali, Tamil, Telugu and Kannada: Copyright 2022 The Noto Project Authors
+(https://github.com/notofonts). Licensed under the SIL Open Font License, Version 1.1, the same
+licence as Mukta, whose full text is in OFL.txt.

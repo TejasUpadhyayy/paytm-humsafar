@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Language } from "./i18n";
+import { languageInfo, type Language } from "./i18n/languages";
 
 const grouped = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
 
@@ -26,7 +26,7 @@ export function axisInr(paise: number) {
 }
 
 const ZONE = "Asia/Kolkata";
-const locale = (lang: Language) => (lang === "hi" ? "hi-IN" : "en-IN");
+const locale = (lang: Language) => languageInfo(lang).intl;
 
 /** Dates without a time are pinned to noon in India so no time zone can shift the day. */
 function toDate(value: string | Date) {
@@ -48,6 +48,8 @@ const STYLES: Record<DateStyle, Intl.DateTimeFormatOptions> = {
 };
 
 const cache = new Map<string, Intl.DateTimeFormat>();
+/** Languages written in their own script, so dates use their own words too. */
+const native = (lang: Language) => lang !== "en" && lang !== "hinglish";
 
 export function formatDate(value: string | Date, style: DateStyle, lang: Language = "en") {
   const key = `${lang}-${style}`;
@@ -55,17 +57,17 @@ export function formatDate(value: string | Date, style: DateStyle, lang: Languag
   if (!formatter) {
     formatter = new Intl.DateTimeFormat(locale(lang), {
       ...STYLES[style],
-      // Hindi month abbreviations read badly; the full names are nearly as short.
-      ...(lang === "hi" && STYLES[style].month ? { month: "long" } : {}),
+      // Indian month abbreviations read badly; the full names are nearly as short.
+      ...(native(lang) && STYLES[style].month ? { month: "long" } : {}),
       // "सुबह 9:00" rather than "9:00 am".
-      ...(lang === "hi" && STYLES[style].hour ? { dayPeriod: "short" } : {}),
+      ...(native(lang) && STYLES[style].hour ? { dayPeriod: "short" } : {}),
       timeZone: ZONE,
       numberingSystem: "latn",
     });
     cache.set(key, formatter);
   }
   const text = formatter.format(toDate(value));
-  return lang === "hi" ? text : text.replace(/\b(am|pm)\b/, (m) => m.toUpperCase());
+  return native(lang) ? text : text.replace(/\b(am|pm)\b/, (m) => m.toUpperCase());
 }
 
 /** Calendar day in India as YYYY-MM-DD. */

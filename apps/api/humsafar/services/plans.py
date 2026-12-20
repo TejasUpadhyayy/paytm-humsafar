@@ -10,7 +10,6 @@ from typing import Any
 
 from humsafar.ai import narrate as narration
 from humsafar.ai.instruction import Understanding
-from humsafar.ai.narrate import Language
 from humsafar.ai.provider import Provider
 from humsafar.clock import at
 from humsafar.domain import kinds
@@ -19,6 +18,7 @@ from humsafar.errors import Conflict, Invalid, NotFound
 from humsafar.intelligence import planner
 from humsafar.intelligence.context import Analysis, analyse
 from humsafar.intelligence.planner import Outlook, Recommendation
+from humsafar.languages import Language
 from humsafar.money import round_to
 from humsafar.services import delegations, memory
 from humsafar.services.common import Actor, Row, audit

@@ -1,5 +1,7 @@
 /** Shapes returned by the API. Amounts are integer paise everywhere. */
 
+import type { Language } from "./i18n/languages";
+
 export type Surface = "owner" | "employee" | "presenter";
 export type Params = Record<string, unknown>;
 
@@ -19,7 +21,7 @@ export interface Narrative {
 }
 
 export interface Me {
-  user: { id: string; name: string; language: "en" | "hi" | "hinglish" };
+  user: { id: string; name: string; language: Language };
   role: Surface;
   business: { id: string; name: string };
   now: string;

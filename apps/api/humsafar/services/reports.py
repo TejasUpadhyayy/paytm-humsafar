@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any
@@ -9,11 +10,12 @@ from typing import Any
 from fpdf import FPDF
 from fpdf.enums import XPos, YPos
 
-from humsafar.ai.narrate import Language, day_text
+from humsafar.ai.narrate import day_text, short_day
 from humsafar.domain import kinds
 from humsafar.errors import NotFound
 from humsafar.intelligence.context import Analysis
 from humsafar.intelligence.insights import anomalies
+from humsafar.languages import SCRIPT_CHARS, Language, is_regional, locale
 from humsafar.money import inr
 from humsafar.services import views
 from humsafar.services.common import Row
@@ -222,12 +224,31 @@ _PDF_TEXT: dict[str, dict[str, str]] = {
 }
 
 
+# Mukta covers Latin and Devanagari. Each other script gets its Noto Sans face, with Mukta behind
+# it for names, digits and the rupee sign.
+_SCRIPT_FONTS: dict[str, str] = {
+    "gu": "NotoSansGujarati",
+    "bn": "NotoSansBengali",
+    "ta": "NotoSansTamil",
+    "te": "NotoSansTelugu",
+    "kn": "NotoSansKannada",
+}
+
+
+def _labels(language: Language) -> dict[str, str]:
+    if is_regional(language):
+        labels: dict[str, str] = locale(language)["pdf"]
+        return labels
+    return _PDF_TEXT[language]
+
+
 class _Document(FPDF):
     note = ""
+    body_font = "mukta"
 
     def footer(self) -> None:
         self.set_y(-14)
-        self.set_font("mukta", size=7.5)
+        self.set_font(self.body_font, size=7.5)
         self.set_text_color(*MUTED)
         self.cell(0, 5, self.note, align="L")
         self.set_y(-14)
@@ -235,11 +256,16 @@ class _Document(FPDF):
 
 
 def to_pdf(report: Row, narrative: Row, business: Row, language: Language) -> bytes:
-    t = _PDF_TEXT[language]
+    t = _labels(language)
     pdf = _Document(format="A4")
     pdf.note = t["note"]
     pdf.add_font("mukta", "", str(FONTS / "Mukta-Regular.ttf"))
     pdf.add_font("mukta", "B", str(FONTS / "Mukta-SemiBold.ttf"))
+    if face := _SCRIPT_FONTS.get(language):
+        pdf.add_font("script", "", str(FONTS / f"{face}-Regular.ttf"))
+        pdf.add_font("script", "B", str(FONTS / f"{face}-SemiBold.ttf"))
+        pdf.body_font = "script"
+        pdf.set_fallback_fonts(["mukta"], exact_match=False)
     pdf.set_text_shaping(True)
     pdf.set_auto_page_break(True, margin=20)
     pdf.set_margins(18, 18, 18)
@@ -252,7 +278,7 @@ def to_pdf(report: Row, narrative: Row, business: Row, language: Language) -> by
         color: tuple[int, int, int] = INK,
         height: float = 5.6,
     ) -> None:
-        pdf.set_font("mukta", style, size)
+        pdf.set_font(pdf.body_font, style, size)
         pdf.set_text_color(*color)
         pdf.multi_cell(0, height, text, new_x=XPos.LMARGIN, new_y=YPos.NEXT)
 
@@ -268,14 +294,19 @@ def to_pdf(report: Row, narrative: Row, business: Row, language: Language) -> by
         rule()
         pdf.ln(1.5)
 
+    script = re.compile(f"[{SCRIPT_CHARS[language]}]") if language in _SCRIPT_FONTS else None
+
+    def cell(width: float, text: str, color: tuple[int, int, int], **options: Any) -> None:
+        # Each cell picks its own face. fpdf2 2.9 mis-draws a cell that leans on fallback fonts
+        # after another cell in the same row, so names and amounts never take the fallback path.
+        pdf.set_font(pdf.body_font if script and script.search(text) else "mukta", "", 9.5)
+        pdf.set_text_color(*color)
+        pdf.cell(width, 6, text, **options)
+
     def pair(left: str, right: str, muted: str = "") -> None:
-        pdf.set_font("mukta", "", 9.5)
-        pdf.set_text_color(*INK)
-        pdf.cell(112, 6, left[:64])
-        pdf.set_text_color(*MUTED)
-        pdf.cell(32, 6, muted)
-        pdf.set_text_color(*INK)
-        pdf.cell(30, 6, right, align="R", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+        cell(112, left[:64], INK)
+        cell(32, muted, MUTED)
+        cell(30, right, INK, align="R", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
 
     start, end = date.fromisoformat(report["since"][:10]), date.fromisoformat(report["until"][:10])
     line(business["name"], 9.5, "", MUTED)
@@ -307,7 +338,7 @@ def to_pdf(report: Row, narrative: Row, business: Row, language: Language) -> by
     for title, rows in ((t["paid"], report["payments"]), (t["other"], report["other_payments"])):
         section(title)
         for row in rows:
-            pair(row["counterparty"], inr(row["amount_paise"]), day_text(row["at"], language)[-7:])
+            pair(row["counterparty"], inr(row["amount_paise"]), short_day(row["at"], language))
         if not rows:
             line(t["none"], 9.5, "", MUTED)
     for title, rows, key in (
@@ -316,7 +347,8 @@ def to_pdf(report: Row, narrative: Row, business: Row, language: Language) -> by
     ):
         section(title)
         for row in rows:
-            pair(row[key], inr(row["amount_paise"] or 0), (row.get("due_on") or "")[5:])
+            due = row.get("due_on")
+            pair(row[key], inr(row["amount_paise"] or 0), short_day(due, language) if due else "")
         if not rows:
             line(t["none"], 9.5, "", MUTED)
     section(t["audit"])

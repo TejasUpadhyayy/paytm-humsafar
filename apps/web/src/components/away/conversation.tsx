@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
 import { api, stream } from "@/lib/api";
 import { addDays, formatDate, indiaDay } from "@/lib/format";
-import { hasKey, LANGUAGES, type Key, type Language } from "@/lib/i18n";
+import { hasKey, LANGUAGES, languageInfo, type Key, type Language } from "@/lib/i18n";
 import { useNow, useSurface, useT, useErrorText } from "@/lib/surface";
 import type { Question, Understanding } from "@/lib/types";
 import { Making, type StageEvent } from "./making";
@@ -33,6 +33,36 @@ const EXAMPLES: Record<Language, string[]> = {
     "Main saat din ke liye Goa jaa raha hoon. Ramesh dukaan sambhalega.",
     "Kal se teen din bahar hoon. Amit roz ₹10,000 tak de sakta hai.",
     "Agle Monday se paanch din shaadi mein hoon. Pooja dukaan dekhegi.",
+  ],
+  mr: [
+    "मी आजपासून सात दिवस गोव्याला जातोय. रमेश दुकान सांभाळेल.",
+    "उद्यापासून 3 दिवस बाहेर आहे. अमित दिवसाला ₹10,000 पर्यंत देऊ शकतो.",
+    "पुढच्या सोमवारी घरी लग्न आहे, 5 दिवसांनी परत येईन. पूजा दुकान बघेल.",
+  ],
+  gu: [
+    "હું આજથી સાત દિવસ માટે ગોવા જાઉં છું. રમેશ દુકાન સંભાળશે.",
+    "કાલથી 3 દિવસ બહાર છું. અમિત રોજના ₹10,000 સુધી આપી શકે છે.",
+    "આવતા સોમવારે ઘરમાં લગ્ન છે, 5 દિવસ પછી પરત આવીશ. પૂજા સંભાળી લેશે.",
+  ],
+  bn: [
+    "আজ থেকে সাত দিনের জন্য Goa যাচ্ছি। Ramesh দোকান দেখবে।",
+    "কাল থেকে 3 দিন বাইরে। Amit দিনে ₹10,000 পর্যন্ত দিতে পারবে।",
+    "সামনের সোমবার বাড়িতে বিয়ে, 5 দিন পরে ফিরব। Pooja সামলাবে।",
+  ],
+  ta: [
+    "இன்றிலிருந்து ஏழு நாள் Goa போகிறேன். Ramesh கடையைப் பார்த்துக்கொள்வார்.",
+    "நாளையிலிருந்து 3 நாள் வெளியூர். Amit நாளுக்கு ₹10,000 வரை செலுத்தலாம்.",
+    "அடுத்த திங்கள் குடும்பக் கல்யாணம், 5 நாள் கழித்துத் திரும்புவேன். Pooja பார்த்துக்கொள்வார்.",
+  ],
+  te: [
+    "ఈరోజు నుంచి ఏడు రోజులు నేను Goa వెళ్తున్నా. షాప్ Ramesh చూసుకుంటారు.",
+    "రేపటి నుంచి 3 రోజులు ఊళ్ళో ఉండను. Amit రోజుకి ₹10,000 వరకు చెల్లించొచ్చు.",
+    "వచ్చే సోమవారం ఇంట్లో పెళ్ళి, 5 రోజుల తర్వాత వస్తా. Pooja చూసుకుంటారు.",
+  ],
+  kn: [
+    "ನಾನು ಇವತ್ತಿನಿಂದ ಏಳು ದಿನ Goa ಗೆ ಹೋಗ್ತಿದೀನಿ. Ramesh ಅಂಗಡಿ ನೋಡ್ಕೋತಾನೆ.",
+    "ನಾಳೆಯಿಂದ 3 ದಿನ ಇರಲ್ಲ. Amit ದಿನಕ್ಕೆ ₹10,000 ವರೆಗೆ ಪೇ ಮಾಡಬಹುದು.",
+    "ಮುಂದಿನ ಸೋಮವಾರ ಮನೆಯವರ ಮದುವೆ, 5 ದಿನ ಆದ ಮೇಲೆ ವಾಪಸ್. Pooja ನೋಡ್ಕೋತಾಳೆ.",
   ],
 };
 
@@ -127,7 +157,9 @@ export function Conversation() {
   const from = params.get("start");
   const [text, setText] = useState(() => params.get("say")?.slice(0, 600) ?? (days && from ? t("sim.say", { days, day: from }) : ""));
   const [chosen, setSpeech] = useState<string | null>(null);
-  const speech = chosen ?? (lang === "hi" ? "hi-IN" : "en-IN");
+  const speech = chosen ?? languageInfo(lang).speech;
+  // English and Hindi always, plus the screen language when it is a regional one.
+  const voices = LANGUAGES.filter((l) => l.code === "en" || l.code === "hi" || (l.code === lang && !["en-IN", "hi-IN"].includes(l.speech)));
   const [problem, setProblem] = useState<string | null>(null);
   const [thinking, setThinking] = useState(false);
   const [heard, setHeard] = useState<Understanding | null>(null);
@@ -229,7 +261,7 @@ export function Conversation() {
                   tone="navy"
                   value={speech}
                   onChange={setSpeech}
-                  options={LANGUAGES.slice(0, 2).map((l) => ({ value: l.speech, label: l.code === "hi" ? "हिंदी" : "English" }))}
+                  options={voices.map((l) => ({ value: l.speech, label: l.label }))}
                 />
                 <Button type="submit" look="accent" busy={thinking} disabled={text.trim().length < 3}>
                   {t(thinking ? "away.thinking" : "away.next")}

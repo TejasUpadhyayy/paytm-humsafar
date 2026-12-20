@@ -7,6 +7,7 @@ schema and row level security have not yet been run against a live Supabase proj
 |---|---|
 | `supabase/migrations/0001_schema.sql` | 25 tables, constraints and indexes |
 | `supabase/migrations/0002_security.sql` | Row level security, append-only audit, realtime |
+| `supabase/migrations/0003_more_languages.sql` | Allows the six regional languages |
 | `supabase/seed/demo_seed.sql` | The synthetic shop. Regenerate with `npm run seed:sql` |
 | `supabase/seed/link_auth_users.sql` | Only if you use Supabase Auth |
 

@@ -1,12 +1,13 @@
 import { expect, test } from "@playwright/test";
-import { dictionary, LANGUAGES, translate, type Key } from "../src/lib/i18n";
+import { dictionary, translate, type Key } from "../src/lib/i18n";
 
 const names = (text: string) => [...new Set([...text.matchAll(/\{(\w+)/g)].map((m) => m[1]))].sort();
 
+// English, Hindi and Hinglish live here. The regional languages are checked in languages.spec.ts.
 test("every line exists in all three languages and uses the same values", () => {
   const wrong: string[] = [];
   for (const [key, lines] of Object.entries(dictionary)) {
-    if (lines.length !== LANGUAGES.length || lines.some((line) => !line.trim())) wrong.push(`${key}: missing a language`);
+    if (lines.length !== 3 || lines.some((line) => !line.trim())) wrong.push(`${key}: missing a language`);
     // Plural-only tokens such as {count?a:b} may be unnecessary in Hindi.
     const allowed = new Set(names(lines[0]));
     for (const line of lines.slice(1)) for (const name of names(line)) if (!allowed.has(name)) wrong.push(`${key}: unknown {${name}}`);

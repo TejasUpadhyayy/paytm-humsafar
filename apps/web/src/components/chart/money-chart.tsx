@@ -75,7 +75,8 @@ export function MoneyChart({ history, range, onRange }: Props) {
           label={t("home.money")}
           value={view}
           onChange={setView}
-          className="w-full sm:w-auto"
+          // Tighter on the narrowest phones, where Tamil and Bengali tab names run long.
+          className="w-full sm:w-auto [&_label]:px-2 sm:[&_label]:px-3"
           options={[
             { value: "revenue", label: t("home.tabRevenue") },
             { value: "flow", label: t("home.tabFlow") },

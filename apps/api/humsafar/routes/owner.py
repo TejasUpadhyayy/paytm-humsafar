@@ -8,11 +8,12 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, Query, Response
 from pydantic import BaseModel, Field
 
-from humsafar.ai.narrate import Language, narrate
+from humsafar.ai.narrate import narrate
 from humsafar.clock import at
 from humsafar.domain.permissions import GRANTABLE, NEVER_GRANTABLE
 from humsafar.errors import Invalid
 from humsafar.intelligence.insights import anomalies
+from humsafar.languages import Language
 from humsafar.runtime import Context, Owner
 from humsafar.services import memory, payments, plans, reports, views
 from humsafar.services.common import Row

@@ -15,6 +15,7 @@
 - [x] Chhutti Simulator, ledger, activity, unusual payments, briefing
 - [x] Presenter view with the full story and time travel
 - [x] English, Hindi and Hinglish, on sizes from 320 px phones to desktop
+- [x] Marathi, Gujarati, Bengali, Tamil, Telugu and Kannada on every screen, in the AI text and in the PDF report
 - [x] 50 API tests, 17 browser tests on the production build, evaluation with the live model
 
 ## Built, not yet tested live

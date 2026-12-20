@@ -200,6 +200,7 @@ _FILLER = frozenset(
         "to",
         "for",
         "din",
+        "divas",
         "day",
         "days",
         "hafte",
@@ -271,7 +272,11 @@ def _on_day(today: date, day: int, month: int | None) -> date | None:
     return None
 
 
-_UNIT = r"(dino|dinon|din|days|day|hafton|hafte|hafta|viks|vik|mahine|mahina|months|month)\b"
+# "divas" is the Marathi day, which arrives here romanised from Devanagari.
+_UNIT = (
+    r"(dino|dinon|din|divas|diwas|days|day|hafton|hafte|hafta|viks|vik"
+    r"|mahine|mahina|months|month)\b"
+)
 
 
 def _duration(text: str) -> int | None:
@@ -327,11 +332,12 @@ def _dates(text: str, today: date) -> tuple[date | None, date | None]:
 
 
 def _start_date(scan: str, today: date) -> date | None:
-    if re.search(r"\b(aj|today|tonight|abhi|right nov)\b", scan):
+    # Marathi arrives romanised: "aajpasun" is from today, "udya" is tomorrow.
+    if re.search(r"\b(aj|ajapasun|ajpasun|today|tonight|abhi|right nov)\b", scan):
         return today
     if re.search(r"\b(parso|parson|paraso|parason|day after tomorov)\b", scan):
         return today + timedelta(days=2)
-    if re.search(r"\b(kal|tomorov)\b", scan):
+    if re.search(r"\b(kal|udya|tomorov)\b", scan):
         return today + timedelta(days=1)
     if found := re.search(rf"\b(\d{{1,2}}){_ORD}\s*({_MONTH_RE})\b", scan):
         return _on_day(today, int(found.group(1)), _MONTHS[found.group(2)])
